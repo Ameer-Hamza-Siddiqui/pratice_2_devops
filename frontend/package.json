@@ -4,7 +4,9 @@
   "description": "MERN Notes App Frontend",
   "type": "module",
   "scripts": {
-    "dev": "vite"
+    "dev": "vite",
+    "test": "vitest",
+    "test:run": "vitest run"
   },
   "dependencies": {
     "@vitejs/plugin-react": "^4.3.4",
