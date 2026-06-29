@@ -1,0 +1,92 @@
+# Docker Compose file version
+version: "3.9"
+
+# List of all services (containers)
+services:
+
+  # ==========================
+  # MongoDB Database Service
+  # ==========================
+  mongodb:
+
+    # Use the official MongoDB image from Docker Hub
+    image: mongo:7
+
+    # Custom container name
+    container_name: notes-mongodb
+
+    # Automatically restart the container if it stops
+    restart: always
+
+    # Map Host Port : Container Port
+    ports:
+      - "27017:27017"
+
+    # Persist MongoDB data using a Docker Volume
+    volumes:
+      - mongo-data:/data/db
+
+  # ==========================
+  # Backend Service (Node.js + Express)
+  # ==========================
+  backend:
+
+    # Build Docker image from the backend folder
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+
+    # Custom container name
+    container_name: notes-backend
+
+    # Restart container automatically
+    restart: always
+
+    # Map Host Port : Container Port
+    ports:
+      - "5000:5000"
+
+    # Environment variables for backend
+    environment:
+      PORT: 5000
+      MONGO_URI: mongodb://mongodb:27017/notesdb
+
+    # Start backend only after MongoDB starts
+    depends_on:
+      - mongodb
+
+  # ==========================
+  # Frontend Service (React + Vite)
+  # ==========================
+  frontend:
+
+    # Build Docker image from the frontend folder
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+
+    # Custom container name
+    container_name: notes-frontend
+
+    # Restart container automatically
+    restart: always
+
+    # Map Host Port : Container Port
+    ports:
+      - "3001:5173"
+
+    # Frontend environment variable
+    environment:
+      VITE_API_URL: http://localhost:5000
+
+    # Start frontend after backend is running
+    depends_on:
+      - backend
+
+# ==========================
+# Docker Volumes
+# ==========================
+volumes:
+
+  # Persistent storage for MongoDB database
+  mongo-data:
